@@ -1,0 +1,27 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / Expo
+node_modules/
+.expo/
+.expo-shared/
+dist/
+web-build/
+
+# Build artifacts
+*.apk
+*.aab
+*.ipa
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

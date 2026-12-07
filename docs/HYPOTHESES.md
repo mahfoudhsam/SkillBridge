@@ -1,0 +1,75 @@
+# Hypothèses de conception
+
+Ce fichier liste les points non explicités (ou ambigus) dans les 4 documents
+sources, et la décision prise pour ne pas interrompre le développement. À
+valider avec l'encadrant si besoin (cf. Diapo 9, Objectif 3 : "valider ces
+diagrammes avec notre encadrant").
+
+## 1. "Chef de projet" n'est pas une 14e classe persistée
+
+Le script Objectif 3 (Diapo 3) dit que le chef de projet "est un étudiant" et
+"hérite de tous les droits de l'étudiant", mais le total annoncé reste
+"13 classes pour le domaine". Si `ChefDeProjet` était une sous-classe
+persistée distincte, on aurait 14 classes (Utilisateur, Étudiant, Enseignant,
+Administrateur, ChefDeProjet + 9 autres).
+
+**Décision** : `ChefDeProjet` est un **rôle**, pas une table. Techniquement,
+un `Etudiant` devient "chef de projet" simplement en étant le `pilote` d'un
+`Projet` (relation `Projet.pilote_id → Etudiant.id`, cf. Diapo 4 : "un étudiant
+en pilote"). Aucune classe `ChefDeProjet` en base ; l'autorisation "créer un
+projet / valider une équipe" est ouverte à tout `Etudiant` authentifié dès
+qu'il en crée un, et restreinte à son propre projet pour la validation
+d'équipe.
+
+## 2. Modèle sémantique pour la similarité (Sentence-Transformers)
+
+Le cahier des charges demande "Sentence-Transformers multilingue" sans nommer
+un modèle précis.
+
+**Décision** : `paraphrase-multilingual-MiniLM-L12-v2` (léger, gratuit,
+local, couvre FR/EN) pour `MoteurRecommandation`. Réévaluable en Phase 4 si
+les performances/latence ne conviennent pas.
+
+## 3. Modèle spaCy pour l'extraction CV
+
+**Décision** : `fr_core_news_md` (nommé explicitement dans le cahier des
+charges) pour le texte français ; les termes techniques anglais (ex. "Machine
+Learning", "DevOps") sont détectés par correspondance directe sur le
+référentiel de compétences plutôt que par un second modèle spaCy anglais,
+pour limiter la taille de l'image Docker. Réévaluable en Phase 4.
+
+## 4. Durée de vie des jetons JWT
+
+Non spécifiée dans les documents.
+
+**Décision** : access token 30 minutes, refresh token 7 jours (valeurs
+standard, configurables via `.env`, cf. `ACCESS_TOKEN_EXPIRE_MINUTES` et
+`REFRESH_TOKEN_EXPIRE_DAYS`).
+
+## 5. Administrateur sans écran mobile dédié
+
+Conforme au cahier des charges ("pas d'écran mobile dédié sauf si la
+Semaine 2 l'exige") : la gestion du catalogue (formations, métiers,
+compétences) passe uniquement par les routes API documentées dans Swagger
+(`/docs`), pas par l'app mobile.
+
+## 6. Tableau de bord enseignant (V2)
+
+Reporté en toute fin de Phase 7, comme demandé, après le durcissement
+sécurité et le build APK du MVP.
+
+## 7. Algorithme de matching d'équipe
+
+Le cahier des charges précise "score de couverture + algorithme glouton
+(simple et explicable)", et exclut PuLP (listé en "Plus tard / Could have").
+
+**Décision** : Phase 4 implémente un glouton qui classe les combinaisons
+d'étudiants disponibles par couverture décroissante des compétences requises
+du projet, sans recherche d'optimum global (cohérent avec "matching
+explicable" mis en avant comme force du produit, Semaine 2).
+
+## 8. Taille et nom de la base de données
+
+**Décision** : base PostgreSQL nommée `skillbridge` (donnée explicitement
+dans le cahier des charges), utilisateur applicatif dédié du même nom en
+local/dev (voir `.env.example`).
