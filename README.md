@@ -40,9 +40,12 @@ docker compose up --build
 L'API est servie sur http://localhost:8000, documentation interactive sur
 http://localhost:8000/docs, vérification de santé sur http://localhost:8000/health.
 
-> Les migrations de base de données et les données de démonstration seront
-> ajoutées en Phase 2 (`docker compose exec api alembic upgrade head`, puis
-> le script de seed).
+Appliquer les migrations puis charger les données de démo :
+
+```bash
+docker compose exec api alembic upgrade head
+docker compose exec api python -m app.seed.seed
+```
 
 ## Démarrage — app mobile
 
@@ -51,8 +54,19 @@ http://localhost:8000/docs, vérification de santé sur http://localhost:8000/he
 
 ## Comptes de démonstration
 
-À venir en Phase 2 (seed : ~8 étudiants fictifs dont Yasmine, Sarra, Mehdi,
-Karim, 1 administrateur, 4 métiers, ~40 compétences, ~30 formations).
+Mot de passe pour tous : `password123`.
+
+| Email | Rôle | Profil |
+|---|---|---|
+| yasmine@supcom.tn | Étudiante | CV analysé, métier cible Data Scientist (écrans 1/2) |
+| karim@supcom.tn | Étudiant / chef de projet | Pilote le projet démo "Plateforme PFA" (écran 11) |
+| sarra@supcom.tn, mehdi@supcom.tn | Étudiants | Membres de l'équipe proposée du projet de Karim (écran 4) |
+| ahmed, salma, mohamed, ines @supcom.tn | Étudiants | Profils complémentaires pour les démos de matching |
+| admin@supcom.tn | Administrateur | Gestion du catalogue (Swagger uniquement) |
+
+Catalogue : 41 compétences, 4 métiers (Data Scientist, Ingénieur DevOps,
+Développeur Full Stack, Ingénieur Machine learning) avec leurs exigences,
+30 formations.
 
 ## Tests
 
@@ -69,7 +83,7 @@ cd mobile && npm test
 | Phase | Contenu | Statut |
 |---|---|---|
 | 1 | Architecture, structure repo, docker-compose, README squelette | ✅ |
-| 2 | Base de données : modèles, migrations, seed | ⏳ |
+| 2 | Base de données : modèles, migrations, seed | ✅ |
 | 3 | Backend : auth JWT, CRUD, autorisations par rôle | ⏳ |
 | 4 | Services IA (ExtracteurCV, MoteurRecommandation, MoteurMatching) + tests | ⏳ |
 | 5 | API des 3 scénarios (CV→profil, métier→formations, projet→équipe) | ⏳ |

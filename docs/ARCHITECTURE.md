@@ -146,8 +146,8 @@ les états "à renforcer", cartes arrondies, pastilles de statut, jauges sur 5.
 
 | Phase | Contenu | Statut |
 |---|---|---|
-| 1 | Architecture, structure repo, docker-compose, README squelette | ✅ en cours |
-| 2 | Base de données : modèles, migrations Alembic, seed | ⏳ |
+| 1 | Architecture, structure repo, docker-compose, README squelette | ✅ |
+| 2 | Base de données : modèles, migrations Alembic, seed | ✅ |
 | 3 | Backend : auth JWT, CRUD, autorisations par rôle | ⏳ |
 | 4 | Services IA (3 moteurs) + tests pytest | ⏳ |
 | 5 | API des 3 scénarios de séquence | ⏳ |
