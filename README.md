@@ -47,6 +47,31 @@ docker compose exec api alembic upgrade head
 docker compose exec api python -m app.seed.seed
 ```
 
+## API (Phase 3)
+
+Auth JWT (access 30 min / refresh 7 jours) et autorisations par rôle sont en
+place. Toutes les routes sont sous `/api/v1`, documentées sur `/docs`.
+
+| Route | Méthode | Accès |
+|---|---|---|
+| `/auth/register` | POST | Public — crée un compte Étudiant |
+| `/auth/login` | POST | Public — OAuth2 form (`username`=email) |
+| `/auth/refresh` | POST | Public (avec refresh token valide) |
+| `/auth/me` | GET | Authentifié |
+| `/competences`, `/metiers`, `/formations` | GET | Authentifié (catalogue) |
+| `/competences`, `/metiers`, `/formations` | POST/PATCH/DELETE | Administrateur |
+| `/profil` | GET/PATCH | Étudiant (son propre profil) |
+| `/profil/metier-cible` | PUT | Étudiant |
+| `/profil/competences` | GET/POST/PATCH/DELETE | Étudiant (corriger ses compétences, écran 7) |
+| `/projets` | POST | Étudiant (devient pilote = chef de projet) |
+| `/projets/moi`, `/projets/{id}` | GET | Le pilote du projet |
+| `/projets/{id}/equipes/{id}/valider` | POST | Le pilote du projet |
+| `/etudiants/{id}` | GET | Authentifié (profil public, écran 6) |
+
+> La génération de l'équipe suggérée (MoteurMatching), le calcul d'écart et
+> les recommandations de formations arrivent en Phase 4/5 — Phase 3 couvre
+> l'auth, le CRUD et les autorisations.
+
 ## Démarrage — app mobile
 
 À venir en Phase 6 (initialisation Expo, connexion à l'API via
@@ -84,7 +109,7 @@ cd mobile && npm test
 |---|---|---|
 | 1 | Architecture, structure repo, docker-compose, README squelette | ✅ |
 | 2 | Base de données : modèles, migrations, seed | ✅ |
-| 3 | Backend : auth JWT, CRUD, autorisations par rôle | ⏳ |
+| 3 | Backend : auth JWT, CRUD, autorisations par rôle | ✅ |
 | 4 | Services IA (ExtracteurCV, MoteurRecommandation, MoteurMatching) + tests | ⏳ |
 | 5 | API des 3 scénarios (CV→profil, métier→formations, projet→équipe) | ⏳ |
 | 6 | App mobile : design system, navigation, 13 écrans | ⏳ |

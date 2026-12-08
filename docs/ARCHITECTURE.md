@@ -148,7 +148,7 @@ les états "à renforcer", cartes arrondies, pastilles de statut, jauges sur 5.
 |---|---|---|
 | 1 | Architecture, structure repo, docker-compose, README squelette | ✅ |
 | 2 | Base de données : modèles, migrations Alembic, seed | ✅ |
-| 3 | Backend : auth JWT, CRUD, autorisations par rôle | ⏳ |
+| 3 | Backend : auth JWT, CRUD, autorisations par rôle | ✅ |
 | 4 | Services IA (3 moteurs) + tests pytest | ⏳ |
 | 5 | API des 3 scénarios de séquence | ⏳ |
 | 6 | App mobile : design system, navigation, 13 écrans | ⏳ |
