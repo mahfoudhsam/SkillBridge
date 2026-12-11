@@ -32,6 +32,8 @@ services:
       - ./backend/app:/app/app
       - ./backend/alembic:/app/alembic
       - ./backend/alembic.ini:/app/alembic.ini
+      - ./backend/tests:/app/tests
+      - skillbridge_ai_cache:/root/.cache
     depends_on:
       db:
         condition: service_healthy
@@ -39,3 +41,6 @@ services:
 
 volumes:
   skillbridge_pgdata:
+  # Cache HuggingFace/torch pour le modèle Sentence-Transformers (Phase 4) :
+  # évite de re-télécharger ~470 Mo à chaque redémarrage du conteneur.
+  skillbridge_ai_cache:

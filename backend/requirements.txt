@@ -1,8 +1,4 @@
 # Phase 1-3 : socle API, base de données, authentification.
-# Les dépendances IA (spaCy, Sentence-Transformers, pdfplumber, scikit-learn)
-# seront ajoutées en Phase 4 avec les services ExtracteurCV / MoteurRecommandation
-# / MoteurMatching, pour garder cette image légère tant qu'elles ne sont pas utilisées.
-
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 sqlalchemy==2.0.36
@@ -13,3 +9,23 @@ pydantic-settings==2.16.4
 python-jose[cryptography]==3.3.0
 bcrypt==4.2.1
 python-multipart==0.0.20
+
+# Phase 4 : services IA (ExtracteurCV, MoteurRecommandation, MoteurMatching).
+# Le modèle spaCy fr_core_news_md est téléchargé séparément dans le Dockerfile ;
+# le modèle Sentence-Transformers (paraphrase-multilingual-MiniLM-L12-v2, ~470 Mo)
+# est téléchargé à la demande au premier appel réel (mis en cache, voir
+# docker-compose.yml), jamais pendant les tests unitaires (embedder factice).
+pdfplumber==0.11.4
+spacy==3.8.2
+numpy==1.26.4
+
+# torch CPU uniquement : sans l'index ci-dessous, pip résout la roue CUDA de
+# torch (~540 Mo + des paquets nvidia-* de plusieurs centaines de Mo chacun),
+# inutile en conteneur sans GPU et beaucoup trop long à télécharger.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.5.1+cpu
+sentence-transformers==3.3.1
+
+# Tests (gardés dans l'image principale par simplicité, projet académique
+# à image unique).
+pytest==8.3.4
