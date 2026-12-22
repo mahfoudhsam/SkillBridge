@@ -242,4 +242,6 @@ def test_profil_public_d_un_etudiant(client: TestClient, db: Session, catalogue)
     r = client.get(f"{API}/etudiants/{sarra.id}", headers=h)
     assert r.status_code == 200
     assert "email" not in r.json()  # le profil public n'expose pas l'email
+    assert r.json()["disponible"] is True
+    assert r.json()["metier_cible"] is None
     assert r.json()["niveaux_competences"][0]["competence"]["nom"] == "Backend"

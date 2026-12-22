@@ -15,12 +15,24 @@ class EtudiantOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class MetierPublicOut(BaseModel):
+    """Objectif affiché sur le profil public : nom du métier uniquement
+    (sans exigences)."""
+
+    id: int
+    nom: str
+
+    model_config = {"from_attributes": True}
+
+
 class EtudiantPublicOut(BaseModel):
     """Profil public d'un étudiant, consulté depuis une équipe proposée
     (écran 6 : "Profil d'un étudiant")."""
 
     id: int
     nom: str
+    disponible: bool
+    metier_cible: MetierPublicOut | None = None
     niveaux_competences: list[NiveauCompetenceOut] = []
 
     model_config = {"from_attributes": True}
