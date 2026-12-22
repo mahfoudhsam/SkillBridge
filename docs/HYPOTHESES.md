@@ -73,3 +73,29 @@ explicable" mis en avant comme force du produit, Semaine 2).
 **Décision** : base PostgreSQL nommée `skillbridge` (donnée explicitement
 dans le cahier des charges), utilisateur applicatif dédié du même nom en
 local/dev (voir `.env.example`).
+
+## 9. Routes de la Phase 5 (écart par rapport au plan d'architecture initial)
+
+Le plan initial nommait `GET /ecart`, `GET /formations/recommandees` et
+`POST /projets/{id}/equipe-suggeree`. **Décision** : regroupées sous
+`/parcours/ecart`, `/parcours/formations` et `/projets/{id}/equipes/suggerer`
+(+ `GET /projets/{id}/equipes`), pour éviter la collision avec le CRUD
+catalogue `/formations` et suivre l'écran « Mon parcours ». Le contrat est
+inchangé pour le mobile (Phase 6).
+
+## 10. Règles de matching
+
+- Candidats : étudiants `disponible`, **hors pilote** (le chef de projet
+  compose son équipe, il n'en fait pas partie ; cohérent avec la maquette :
+  Karim pilote, équipe Sarra + Mehdi + Yasmine).
+- Une compétence compte comme possédée dès le niveau 1 (niveau 0 = absente).
+- Relancer une suggestion remplace les équipes non validées ; l'équipe validée
+  est conservée.
+
+## 11. Import de CV
+
+- Taille maximale 5 Mo (`CV_TAILLE_MAX_OCTETS`), PDF uniquement. Un seul CV
+  par étudiant (le nouvel import remplace le précédent).
+- Un PDF scanné (sans texte) ne produit aucune compétence : l'étudiant
+  complète via l'écran 7.
+- Détection par **mot entier** (« R » ne matche pas dans « React »).

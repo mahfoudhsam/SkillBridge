@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:19006,http://localhost:8081"
     api_host: str = "0.0.0.0"
     api_port: int = 8000
+    # Import de CV (docs/SECURITE.md : validation serveur du type et de la taille)
+    upload_dir: str = "uploads"
+    cv_taille_max_octets: int = 5 * 1024 * 1024
 
     @property
     def cors_origins_list(self) -> list[str]:

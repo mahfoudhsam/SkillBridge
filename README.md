@@ -47,7 +47,7 @@ docker compose exec api alembic upgrade head
 docker compose exec api python -m app.seed.seed
 ```
 
-## API (Phase 3)
+## API (Phases 3 et 5)
 
 Auth JWT (access 30 min / refresh 7 jours) et autorisations par rôle sont en
 place. Toutes les routes sont sous `/api/v1`, documentées sur `/docs`.
@@ -68,9 +68,20 @@ place. Toutes les routes sont sous `/api/v1`, documentées sur `/docs`.
 | `/projets/{id}/equipes/{id}/valider` | POST | Le pilote du projet |
 | `/etudiants/{id}` | GET | Authentifié (profil public, écran 6) |
 
-> La génération de l'équipe suggérée (MoteurMatching), le calcul d'écart et
-> les recommandations de formations arrivent en Phase 4/5 — Phase 3 couvre
-> l'auth, le CRUD et les autorisations.
+Routes des 3 scénarios (Phase 5) :
+
+| Route | Méthode | Accès |
+|---|---|---|
+| `/cv` | POST (multipart `fichier`, PDF ≤ 5 Mo) | Étudiant — importe le CV, extrait les compétences, fusionne dans le profil |
+| `/cv` | GET | Étudiant — CV déjà importé ? (404 sinon, écran 5) |
+| `/parcours/ecart` | GET | Étudiant — écart acquis / à renforcer / à acquérir vs métier cible (409 si pas de métier) |
+| `/parcours/formations?top_n=5` | GET | Étudiant — écart + top N formations avec score cosinus |
+| `/projets/{id}/equipes/suggerer?nb_equipes=3` | POST | Pilote — équipes classées, couverture « 4/5 » et détail par compétence |
+| `/projets/{id}/equipes` | GET | Pilote — équipes proposées / validée |
+| `/projets/{id}/equipes/{id}/valider` | POST | Pilote — valide l'équipe (une seule par projet) |
+
+> Le premier appel à `/parcours/formations` télécharge le modèle
+> Sentence-Transformers (~470 Mo, mis en cache dans le volume Docker).
 
 ## Démarrage — app mobile
 
@@ -96,7 +107,7 @@ Développeur Full Stack, Ingénieur Machine learning) avec leurs exigences,
 ## Tests
 
 ```bash
-# Backend (Phase 4+)
+# Backend (services + API ; base SQLite en mémoire, la base de dev n'est pas touchée)
 docker compose exec api pytest
 
 # Mobile (Phase 6+)
@@ -110,8 +121,8 @@ cd mobile && npm test
 | 1 | Architecture, structure repo, docker-compose, README squelette | ✅ |
 | 2 | Base de données : modèles, migrations, seed | ✅ |
 | 3 | Backend : auth JWT, CRUD, autorisations par rôle | ✅ |
-| 4 | Services IA (ExtracteurCV, MoteurRecommandation, MoteurMatching) + tests | ⏳ |
-| 5 | API des 3 scénarios (CV→profil, métier→formations, projet→équipe) | ⏳ |
+| 4 | Services IA (ExtracteurCV, MoteurRecommandation, MoteurMatching) + tests | ✅ |
+| 5 | API des 3 scénarios (CV→profil, métier→formations, projet→équipe) | ✅ |
 | 6 | App mobile : design system, navigation, 13 écrans | ⏳ |
 | 7 | Sécurité (OWASP MASVS), build APK release, V2, tests E2E, documentation | ⏳ |
 

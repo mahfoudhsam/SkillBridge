@@ -76,3 +76,14 @@ def test_analyser_pdf_bout_en_bout(extracteur: ExtracteurCV):
     noms = {r.nom for r in resultats}
     assert "Python" in noms
     assert "SQL" in noms
+
+
+def test_competence_courte_ne_matche_pas_dans_un_autre_mot(extracteur: ExtracteurCV):
+    resultats = extracteur.detecter_competences("Développement avec React et Google Cloud.", ["R", "Go"])
+    assert resultats == []
+
+
+def test_mot_cle_ne_se_declenche_pas_dans_un_mot_plus_long(extracteur: ExtracteurCV):
+    """"base" ne doit plus abaisser le niveau dans "base de données"."""
+    resultats = extracteur.detecter_competences("Administration d'une base de données SQL.", ["SQL"])
+    assert resultats[0].niveau == 3

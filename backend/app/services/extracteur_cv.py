@@ -36,7 +36,6 @@ MOTS_CLES_NIVEAU: dict[str, int] = {
     "debutant": 2,
     "initiation": 2,
     "junior": 2,
-    "base": 2,
 }
 
 
@@ -60,11 +59,11 @@ class CompetenceDetectee:
 
 
 def _niveau_mot_cle_dans(lemmes_fenetre: str) -> int | None:
-    meilleur: int | None = None
-    for mot_cle, niveau in MOTS_CLES_NIVEAU.items():
-        if mot_cle in lemmes_fenetre and (meilleur is None or niveau > meilleur):
-            meilleur = niveau
-    return meilleur
+    # Comparaison par mot entier : "base" ne doit pas se déclencher sur
+    # "database", ni "expert" sur "expertise".
+    lemmes = set(lemmes_fenetre.split())
+    niveaux = [niveau for mot_cle, niveau in MOTS_CLES_NIVEAU.items() if mot_cle in lemmes]
+    return max(niveaux) if niveaux else None
 
 
 class ExtracteurCV:
@@ -96,7 +95,10 @@ class ExtracteurCV:
         resultats: list[CompetenceDetectee] = []
         for nom_competence in referentiel:
             motif = _plier_accents(nom_competence)
-            positions = [m.start() for m in re.finditer(re.escape(motif), texte_plie)]
+            # Mot entier uniquement : "R" ne doit pas matcher dans "React",
+            # ni "Go" dans "Google".
+            motif_mot = rf"(?<!\w){re.escape(motif)}(?!\w)"
+            positions = [m.start() for m in re.finditer(motif_mot, texte_plie)]
             if not positions:
                 continue
 

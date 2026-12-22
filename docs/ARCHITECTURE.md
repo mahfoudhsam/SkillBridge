@@ -115,14 +115,18 @@ cosinus par du filtrage collaboratif" sans toucher à l'API.
 
 ## 5. Les 3 scénarios (séquences) → routes API (Phase 5)
 
-1. **CV → profil** : `POST /cv` (upload) → stockage → `ExtracteurCV` → sauvegarde
-   `NiveauCompetence` → `GET /profil`. Alternative : `PATCH /competences/{id}`
-   si l'extraction est imparfaite (l'étudiant garde la main, cf. bloc `alt`).
-2. **Métier → écart → formations** : `PUT /profil/metier-cible` → `GET /ecart` →
-   `MoteurRecommandation` → `GET /formations/recommandees`.
-3. **Projet → équipe → score** : `POST /projets` → `POST /projets/{id}/equipe-suggeree`
-   (boucle `MoteurMatching` sur les combinaisons) → `POST /equipes/{id}/valider`
-   (bloc `opt`, facultatif).
+1. **CV → profil** : `POST /cv` (upload PDF, validé : MIME, taille, signature
+   `%PDF-`) → stockage (`uploads/cv/<id>.pdf`) → `ExtracteurCV` → sauvegarde
+   `NiveauCompetence` (source `cv`) → réponse avec le profil. Une ré-extraction
+   n'écrase jamais une compétence saisie à la main. Alternative : l'étudiant
+   corrige via `PATCH /profil/competences/{id}` (bloc `alt`).
+2. **Métier → écart → formations** : `PUT /profil/metier-cible` →
+   `GET /parcours/ecart` → `GET /parcours/formations` (`MoteurRecommandation`,
+   cosinus ; résultats mémorisés dans `Recommandation`).
+3. **Projet → équipe → score** : `POST /projets` →
+   `POST /projets/{id}/equipes/suggerer` (boucle `MoteurMatching` sur les
+   candidats disponibles hors pilote) → `POST /projets/{id}/equipes/{id}/valider`
+   (bloc `opt`, facultatif ; une seule équipe validée par projet).
 
 ## 6. Mobile — 13 écrans (Phase 6)
 
