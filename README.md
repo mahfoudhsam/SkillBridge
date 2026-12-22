@@ -22,14 +22,148 @@ SkillBridge/
 └── docker-compose.yml
 ```
 
-## Prérequis
+## Essayer l'application (guide pas à pas pour l'équipe)
+
+Il n'y a **pas de venv Python à créer** : le backend tourne dans Docker, et
+l'app mobile s'installe avec npm.
+
+### 0. Prérequis
+
+- **Git**, **Docker Desktop** (lancé, icône verte) et **Node.js 22.13+ ou 24.3+**
+- **Expo Go** sur votre téléphone (Play Store / App Store), ou Android Studio pour un émulateur
+- Un **compte gratuit sur [expo.dev](https://expo.dev)**, utilisé à la fois sur le PC et dans Expo Go
+- ~10 Go de disque libre (images Docker : PyTorch, spaCy) et une bonne connexion pour le premier build
+
+### 1. Récupérer le code
+
+```bash
+git clone https://github.com/mahfoudhsam/SkillBridge.git
+cd SkillBridge
+```
+
+### 2. Lancer le backend (API + base PostgreSQL)
+
+```bash
+cp .env.example .env        # Windows PowerShell : Copy-Item .env.example .env
+```
+
+Éditez `.env` : mettez au minimum un `POSTGRES_PASSWORD` et un `JWT_SECRET_KEY`
+longs et aléatoires (ex. `python -c "import secrets; print(secrets.token_urlsafe(48))"`).
+Le mot de passe de `DATABASE_URL`
+(`postgresql+psycopg://skillbridge:<mot-de-passe>@db:5432/skillbridge`) doit être
+**identique** à `POSTGRES_PASSWORD`. Ne commitez jamais ce fichier (il est ignoré par git).
+
+```bash
+docker compose up -d --build     # le 1er build est long (plusieurs Go)
+docker compose exec api alembic upgrade head       # crée les tables
+docker compose exec api python -m app.seed.seed    # charge les données de démo
+```
+
+Vérification : ouvrez http://localhost:8000/docs (utilisez `localhost`, pas
+`0.0.0.0`). La page Swagger doit s'afficher.
+
+> Commandes à taper **une par une, sans les ``` du README**. Le seed peut être
+> relancé sans risque (« déjà présent » est normal).
+
+### 3. Trouver l'IP de votre PC (pour un téléphone physique)
+
+Le téléphone et le PC doivent être sur le **même Wi-Fi** (un réseau d'école ou
+de faculté isole parfois les appareils : dans ce cas, utilisez le partage de
+connexion d'un téléphone).
+
+```powershell
+ipconfig        # Windows : « Adresse IPv4 » de la carte Wi-Fi (pas WSL/Docker/VirtualBox)
+```
+```bash
+ip addr         # Linux ;  macOS : ipconfig getifaddr en0
+```
+
+Test : ouvrez `http://<IP-du-PC>:8000/docs` dans le navigateur du **téléphone**.
+Si la page Swagger s'affiche, c'est bon. Sinon, autorisez Node/Docker (port
+8000) dans le pare-feu Windows, réseau privé.
+
+### 4. Lancer l'app mobile
+
+```bash
+cd mobile
+cp .env.example .env     # Windows : Copy-Item .env.example .env
+```
+
+Dans `mobile/.env`, réglez l'URL de l'API :
+
+| Cible | `EXPO_PUBLIC_API_URL` |
+|---|---|
+| Téléphone physique (Expo Go) | `http://<IP-du-PC>:8000` |
+| Émulateur Android | `http://10.0.2.2:8000` |
+
+```bash
+npm install
+npx expo login           # se connecter avec le compte expo.dev (une seule fois)
+npx expo start
+```
+
+- **Téléphone** : connectez-vous au même compte dans Expo Go, puis scannez le
+  QR code (appareil photo sur iPhone, « Scan QR code » dans Expo Go sur Android).
+  Si le QR ne marche pas : « Enter URL manually » et `exp://<IP-du-PC>:8081`,
+  ou `npx expo start --tunnel`.
+- **Émulateur Android** : appuyez sur `a` dans le terminal.
+- Après toute modification de `mobile/.env` : Ctrl+C puis relancez `npx expo start`.
+
+### 5. Parcours de test
+
+Mot de passe de tous les comptes : `password123` (voir
+[Comptes de démonstration](#comptes-de-démonstration)).
+
+**Étudiante — `yasmine@supcom.tn`**
+1. Accueil : synthèse et raccourcis.
+2. Choix du métier : choisir « Data Scientist » puis « Ingénieur Machine learning ».
+3. Mon parcours : jauges de compétences, écart (acquis / à renforcer / à acquérir).
+4. Formations recommandées : classées par score de similarité.
+5. Profil, puis Import du CV : importer un PDF (< 5 Mo) ; un fichier non-PDF doit être refusé.
+6. Corriger mes compétences : modifier un niveau, ajouter/supprimer une compétence.
+
+**Chef de projet — `karim@supcom.tn`**
+1. Mes projets : projet démo « Plateforme PFA ».
+2. Créer un projet : nom, compétences requises, taille d'équipe.
+3. Équipe proposée : « Proposition 1/2/3 », score de couverture, compétences
+   manquantes, validation d'une équipe (une seule validée par projet).
+4. Toucher un membre : profil public de l'étudiant.
+
+**Cas d'erreur** : mauvais mot de passe (message en français) ; compte
+`admin@supcom.tn` (refusé : l'app est réservée aux étudiants) ; mode avion
+(bandeau « hors ligne ») ; déconnexion puis réouverture.
+
+### 6. Problèmes fréquents
+
+| Symptôme | Cause / solution |
+|---|---|
+| « You need to be signed in to Expo Go and Expo CLI » | `npx expo login` sur le PC (depuis `mobile/`) **et** même compte dans Expo Go |
+| « Network request failed » / connexion impossible | Mauvaise IP dans `mobile/.env`, Docker arrêté, pare-feu, ou Wi-Fi qui isole les appareils. Tester `http://<IP>:8000/docs` sur le téléphone |
+| `ERR_ADDRESS_INVALID` sur `0.0.0.0:8000` | Ouvrir `http://localhost:8000/docs` à la place |
+| `ENOSPC: no space left on device` | Disque plein : `npm cache clean --force`, vider les fichiers temporaires |
+| `No module named app.seed.see` | Faute de frappe : la commande est `python -m app.seed.seed` |
+| Formations recommandées très lentes la 1re fois | Téléchargement du modèle IA (~470 Mo) ; patienter, puis c'est en cache |
+| `npx expo <votre-email>` → « Invalid project root » | L'e-mail ne se tape pas en commande : `npx expo login` le demande |
+
+> ⚠️ Ne lancez `cp .env.example .env` **qu'une seule fois** : sur un `.env` déjà
+> rempli, cela écraserait vos mots de passe.
+
+Réinitialiser les données de démo (efface tout) :
+
+```bash
+docker compose exec api alembic downgrade base
+docker compose exec api alembic upgrade head
+docker compose exec api python -m app.seed.seed
+```
+
+## Prérequis (résumé)
 
 - Docker et Docker Compose (backend + base de données)
-- Node.js 20+ et npm (app mobile — Phase 6)
-- Expo Go (test rapide) ou Android Studio (émulateur) — Phase 6
-- Python 3.11+ (si lancement du backend hors Docker)
+- Node.js 22.13+ ou 24.3+ et npm (app mobile)
+- Expo Go (test rapide) ou Android Studio (émulateur)
+- Python 3.11+ uniquement pour un lancement du backend hors Docker
 
-## Démarrage — backend
+## Démarrage — backend (référence)
 
 ```bash
 cp .env.example .env
@@ -85,8 +219,27 @@ Routes des 3 scénarios (Phase 5) :
 
 ## Démarrage — app mobile
 
-À venir en Phase 6 (initialisation Expo, connexion à l'API via
-`EXPO_PUBLIC_API_URL`, build de l'APK en Phase 7).
+Application React Native (Expo SDK 58, TypeScript, React Navigation, React Query).
+Prérequis : Node 22.13+ ou 24.3+, le backend lancé (`docker compose up -d`).
+
+```bash
+cd mobile
+cp .env.example .env        # puis ajuster EXPO_PUBLIC_API_URL (voir ci-dessous)
+npm install
+npx expo start              # QR code : ouvrir avec Expo Go, ou taper "a" pour l'émulateur Android
+```
+
+| Cible | `EXPO_PUBLIC_API_URL` |
+|---|---|
+| Émulateur Android | `http://10.0.2.2:8000` (alias de `localhost` de votre PC) |
+| Téléphone physique (Expo Go) | `http://<IP-locale-du-PC>:8000` (même réseau Wi-Fi ; autoriser le port 8000 dans le pare-feu) |
+| Production / APK release | `https://…` **obligatoire** : l'app refuse le HTTP hors développement |
+
+Connexion avec un compte de démonstration ci-dessous (l'app est réservée aux
+étudiants : enseignant = V2, administrateur = Swagger). Le build de l'APK
+release et le durcissement sécurité sont traités en Phase 7.
+
+Qualité (dans `mobile/`) : `npm run typecheck`, `npm run lint`, `npm test`.
 
 ## Comptes de démonstration
 
@@ -110,7 +263,7 @@ Développeur Full Stack, Ingénieur Machine learning) avec leurs exigences,
 # Backend (services + API ; base SQLite en mémoire, la base de dev n'est pas touchée)
 docker compose exec api pytest
 
-# Mobile (Phase 6+)
+# Mobile (Jest + React Native Testing Library)
 cd mobile && npm test
 ```
 
@@ -123,7 +276,7 @@ cd mobile && npm test
 | 3 | Backend : auth JWT, CRUD, autorisations par rôle | ✅ |
 | 4 | Services IA (ExtracteurCV, MoteurRecommandation, MoteurMatching) + tests | ✅ |
 | 5 | API des 3 scénarios (CV→profil, métier→formations, projet→équipe) | ✅ |
-| 6 | App mobile : design system, navigation, 13 écrans | ⏳ |
+| 6 | App mobile : design system, navigation, 13 écrans | 🔶 Code complet, typage/lint/28 tests/bundle OK ; essai sur appareil à valider |
 | 7 | Sécurité (OWASP MASVS), build APK release, V2, tests E2E, documentation | ⏳ |
 
 ## Sécurité

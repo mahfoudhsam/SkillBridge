@@ -99,3 +99,40 @@ inchangé pour le mobile (Phase 6).
 - Un PDF scanné (sans texte) ne produit aucune compétence : l'étudiant
   complète via l'écran 7.
 - Détection par **mot entier** (« R » ne matche pas dans « React »).
+
+## 12. Application mobile — écarts et décisions (Phase 6)
+
+- **Mobile natif plutôt que web.** Le compte rendu de la Semaine 1 retenait
+  React (Vite) et classait « Application mobile native » parmi les fonctionnalités
+  « Plus tard » (Semaine 2). Les maquettes de la Semaine 4 et le cahier des
+  charges de cette phase sont mobiles : **React Native + Expo** est donc
+  implémenté. À faire valider avec l'encadrant.
+- **Application réservée aux étudiants.** Enseignant (tableau de bord = V2) et
+  administrateur (Swagger) sont refusés à la connexion avec un message clair.
+- **Écran 8 — « Mot de passe oublié ? »** : présent sur la maquette mais sans
+  route backend ; le lien affiche un message informatif (hors périmètre MVP).
+- **Icône de recherche (en-tête des maquettes)** : non implémentée, aucune
+  fonction de recherche globale n'est décrite dans les documents.
+- **Écran 6 — carte « Projets »** de la maquette : l'API ne liste pas les
+  projets dont un étudiant est simple membre ; la carte n'est donc pas affichée
+  (le profil public expose en revanche `disponible` et l'objectif).
+- **Écran 10 — statut « Terminé »** : le modèle `Projet` n'a pas de statut ;
+  tous les projets pilotés s'affichent « En cours » (et « Équipe validée »
+  quand une équipe l'est). Les projets où l'on est simple membre ne sont pas listés.
+- **Écran 11 — compétences suggérées** : détection côté mobile (nom de la
+  compétence + quelques mots associés, ex. « interface », « en ligne »), sans
+  appel IA supplémentaire ; l'étudiant peut retirer/ajouter des compétences.
+  Création du projet puis suggestion d'équipe en enchaînant deux appels API.
+- **Écran 4** : si plusieurs équipes sont proposées, des puces « Proposition 1/2/3 »
+  permettent de les parcourir (le diagramme de séquence renvoie des équipes classées).
+- **Écran 3** : les filtres par compétence s'appliquent côté mobile aux N
+  formations déjà reçues ; « Voir plus » augmente N (5 → 20).
+- **Écrans 1 / 5** : « Profil à compléter » s'affiche tant que les 2 étapes
+  (CV importé, métier cible choisi) ne sont pas faites ; « Se déconnecter » a été
+  ajouté en bas du profil (indispensable, absent des maquettes).
+- **Niveaux** : l'écran 7 borne les niveaux entre 1 et 5 (l'API accepte 0–5).
+- **Mode hors ligne** : bandeau « hors ligne », requêtes suspendues puis
+  reprises à la reconnexion ; pas de cache persistant des données (hors
+  périmètre MVP).
+- **Version d'Expo** : SDK 58 (dernière version stable à la date du projet) ;
+  Expo Go sur le téléphone doit être à jour.

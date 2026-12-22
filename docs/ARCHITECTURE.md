@@ -130,11 +130,40 @@ cosinus par du filtrage collaboratif" sans toucher à l'API.
 
 ## 6. Mobile — 13 écrans (Phase 6)
 
-Reprend l'arborescence et la navigation exactes de la Semaine 4 (page 10 et 11) :
-barre d'onglets Accueil / Parcours / Projets / Profil, avec piles de navigation
-par onglet (ex. Projets → Créer un projet → Équipe proposée → Profil d'un
-étudiant). Design system : vert profond `#0D756C`, menthe `#CBFAF0`, ambre pour
-les états "à renforcer", cartes arrondies, pastilles de statut, jauges sur 5.
+Stack : Expo SDK 58 + TypeScript, React Navigation (barre d'onglets + 4 piles
+natives), React Query (cache, rafraîchissement, hors ligne), Axios (jeton
+Bearer + renouvellement automatique), `expo-secure-store` (jetons),
+`expo-document-picker` (PDF).
+
+```
+src/
+  theme/        couleurs (#0D756C, menthe, ambre), espacements, typographie
+  components/   Screen, Card, Button, TextField, Pill/StatusPill, SkillGauge,
+                ProgressBar, Chip, Stepper, Avatar, CompetencePicker, États
+                (chargement / erreur / vide), OfflineBanner
+  api/          client Axios, endpoints, types, erreurs FR, config, jetons
+  store/        AuthContext (session)
+  hooks/        requêtes React Query + invalidations groupées
+  navigation/   RootNavigator, TabBar (onglet actif surligné), types
+  screens/      les 13 écrans
+```
+
+| Écran | Fichier | Routes API |
+|---|---|---|
+| 8 Connexion / Inscription | LoginScreen | `/auth/login`, `/auth/register`, `/auth/me` |
+| 9 Accueil | HomeScreen | `/profil`, `/parcours/ecart`, `/parcours/formations`, `/projets/moi` |
+| 2 Mon parcours | MonParcoursScreen | `/parcours/ecart` |
+| 13 Choix du métier cible | ChoixMetierScreen | `/metiers`, `PUT /profil/metier-cible` |
+| 3 Formations recommandées | FormationsScreen | `/parcours/formations` |
+| 10 Mes projets | MesProjetsScreen | `/projets/moi` |
+| 11 Créer un projet | CreerProjetScreen | `/competences`, `POST /projets`, `/equipes/suggerer` |
+| 4 Équipe proposée | EquipeProposeeScreen | `/projets/{id}`, `/equipes`, `/equipes/{id}/valider` |
+| 6 Profil d'un étudiant | ProfilEtudiantScreen | `/etudiants/{id}` |
+| 1 / 5 Profil | ProfilScreen | `/profil`, `/cv`, `/projets/moi` |
+| 12 Importer mon CV | ImporterCVScreen | `POST /cv` |
+| 7 Corriger mes compétences | CorrigerCompetencesScreen | `/profil/competences` (POST/PATCH/DELETE) |
+
+Écarts par rapport aux maquettes : voir `docs/HYPOTHESES.md` §12.
 
 ## 7. Sécurité (durcie en Phase 7, anticipée dès le début)
 
